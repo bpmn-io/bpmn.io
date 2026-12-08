@@ -10,9 +10,9 @@ jobs:
 
     steps:
     - name: Checkout
-      uses: actions/checkout@v6
+      uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
     - name: Use Node.js
-      uses: actions/setup-node@v6
+      uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
       with:
         node-version: 24
         cache: 'npm'
@@ -24,7 +24,7 @@ jobs:
         GTM_KEY: ${{ secrets.GTM_KEY }}
       run: npm run all
     - name: Deploy
-      uses: netlify/actions/cli@master
+      uses: netlify/actions/cli@3185065f4ab2f6df6f2ef41ee013626e1c02a426 # master
       with:
         args: deploy --dir=./dist --prod
       env:

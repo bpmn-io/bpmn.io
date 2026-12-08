@@ -28,7 +28,7 @@ jobs:
           echo "PULL_REQUEST_BODY"
         } >> "$GITHUB_OUTPUT"
     - name: Open sync pull request
-      uses: bpmn-io/actions/sync-branches@latest
+      uses: bpmn-io/actions/sync-branches@eb6bc0e297d80fa1c7c7404315175df600e43672 # latest
       with:
         token: ${{ secrets.BPMN_IO_TOKEN }}
         source: main
