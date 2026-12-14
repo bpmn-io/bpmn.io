@@ -27,10 +27,19 @@ jobs:
           printf '%s\n' "$template"
           echo "PULL_REQUEST_BODY"
         } >> "$GITHUB_OUTPUT"
+    # PRs opened with GITHUB_TOKEN do not trigger CI, hence an app token
+    - name: Create app token
+      id: app-token
+      uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      with:
+        client-id: ${{ vars.BPMN_IO_SYNC_CLIENT_ID }}
+        private-key: ${{ secrets.BPMN_IO_SYNC_PRIVATE_KEY }}
+        permission-contents: read
+        permission-pull-requests: write
     - name: Open sync pull request
       uses: bpmn-io/actions/sync-branches@eb6bc0e297d80fa1c7c7404315175df600e43672 # latest
       with:
-        token: ${{ secrets.BPMN_IO_TOKEN }}
+        token: ${{ steps.app-token.outputs.token }}
         source: main
         target: live
         body: ${{ steps.template.outputs.body }}
