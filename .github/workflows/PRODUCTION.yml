@@ -4,7 +4,7 @@ on:
     branches:
     - "live"
 jobs:
-  build_and_deploy:
+  build:
     runs-on: ubuntu-latest
     environment: bpmn-io-website-live
 
@@ -23,10 +23,25 @@ jobs:
         BASE_URL: https://bpmn.io
         GTM_KEY: ${{ secrets.GTM_KEY }}
       run: npm run all
-    - name: Deploy
-      uses: netlify/actions/cli@3185065f4ab2f6df6f2ef41ee013626e1c02a426 # master
+    - name: Upload GitHub Pages artifact
+      uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
       with:
-        args: deploy --dir=./dist --prod
-      env:
-        NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
-        NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+    - name: Deploy to GitHub Pages
+      id: deployment
+      uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
