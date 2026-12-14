@@ -146,6 +146,11 @@ module.exports = function(grunt) {
           '<%= config.dist %>/blog/posts/': [ '<%= config.src %>/blog/*/*.{md,hbs}' ]
         }
       },
+      redirects: {
+        files: {
+          '<%= config.dist %>/blog/posts/': [ '<%= config.src %>/redirects/blog/*.html' ]
+        }
+      },
       feed: {
         options: {
           ext: '.xml',
@@ -202,15 +207,6 @@ module.exports = function(grunt) {
               'IBM-Plex-Mono/fonts/complete/**/*'
             ],
             dest: '<%= config.dist %>/assets/fonts/plex'
-          },
-          // copy redirects file
-          {
-            expand: true,
-            cwd: '<%= config.src %>',
-            src: [
-              '_redirects',
-            ],
-            dest: '<%= config.dist %>'
           }
         ]
       }
