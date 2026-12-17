@@ -1,0 +1,90 @@
+name: UPDATE_TOOLKIT_VERSIONS
+on:
+  schedule:
+  - cron: '0 6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: update-toolkit-versions
+
+jobs:
+  update_toolkit_versions:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    env:
+      BRANCH: deps/toolkit-versions
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      with:
+        persist-credentials: false
+    - name: Use Node.js
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+      with:
+        node-version: 24
+    - name: Update toolkit versions
+      id: update
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        updates=$(node tasks/update-toolkit-versions.mjs)
+
+        if [[ -z "$updates" ]]; then
+          echo "Toolkit versions are up to date"
+          exit 0
+        fi
+
+        pr=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+
+        # skip if the open pull request has these updates and is based on the latest main
+        if [[ -n "$pr" ]] && git fetch -q --depth=1 origin "$BRANCH" \
+          && git diff --quiet FETCH_HEAD -- src/data/site.yml \
+          && [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/$BRANCH" --jq '.parents[0].sha')" == "$(git rev-parse HEAD)" ]]; then
+          echo "Pull request #$pr is up to date"
+          exit 0
+        fi
+
+        {
+          echo "updates=$updates"
+          echo "pr=$pr"
+        } >> "$GITHUB_OUTPUT"
+    # PRs opened with GITHUB_TOKEN do not trigger CI, hence an app token
+    - name: Create app token
+      if: steps.update.outputs.updates
+      id: app-token
+      uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      with:
+        client-id: ${{ vars.BPMN_IO_SYNC_CLIENT_ID }}
+        private-key: ${{ secrets.BPMN_IO_SYNC_PRIVATE_KEY }}
+        repositories: bpmn.io
+        permission-contents: write
+        permission-pull-requests: write
+    - name: Open pull request
+      if: steps.update.outputs.updates
+      env:
+        GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+        UPDATES: ${{ steps.update.outputs.updates }}
+        PR: ${{ steps.update.outputs.pr }}
+      run: |
+        user_id=$(gh api "/users/${APP_SLUG}[bot]" --jq .id)
+
+        git config user.name "${APP_SLUG}[bot]"
+        git config user.email "${user_id}+${APP_SLUG}[bot]@users.noreply.github.com"
+
+        git checkout -B "$BRANCH"
+        git commit -am "deps: update toolkit versions" -m "Bumps $UPDATES."
+        git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$BRANCH"
+
+        if [[ -n "$PR" ]]; then
+          echo "Updated pull request #$PR"
+          exit 0
+        fi
+
+        gh api -H "Accept: application/vnd.github.raw" repos/bpmn-io/.github/contents/.github/PULL_REQUEST_TEMPLATE.md |
+          awk '{ print } /-->/ && !done { print ""; print "Updates the toolkit versions shown on the website to the latest releases on npm."; done = 1 }' > "$RUNNER_TEMP/body.md"
+
+        gh pr create --base main --head "$BRANCH" --title "deps: update toolkit versions" --body-file "$RUNNER_TEMP/body.md"
