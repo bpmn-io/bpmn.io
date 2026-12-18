@@ -37,7 +37,7 @@ jobs:
         permission-contents: read
         permission-pull-requests: write
     - name: Open sync pull request
-      uses: bpmn-io/actions/sync-branches@eb6bc0e297d80fa1c7c7404315175df600e43672 # latest
+      uses: bpmn-io/actions/sync-branches@768b75ec653bb11a9f8be6ac2644f410241f47ee # v1
       with:
         token: ${{ steps.app-token.outputs.token }}
         source: main
