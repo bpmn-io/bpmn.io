@@ -1,17 +1,17 @@
 title: bpmn.io
 bpmnjs:
-  version: v18.31.0
-  published: 2026-10-01 10:25
+  version: v18.33.1
+  published: 2026-11-20 12:32
   changelog: https://github.com/bpmn-io/bpmn-js/blob/main/CHANGELOG.md
 dmnjs:
-  version: v17.12.3
-  published: 2026-10-06 13:25
+  version: v18.2.0
+  published: 2026-12-17 14:35
   changelog: https://github.com/bpmn-io/dmn-js/blob/main/packages/dmn-js/CHANGELOG.md
 cmmnjs:
   version: v0.19.2
   published: 2019-08-11 14:30
   changelog: https://github.com/bpmn-io/cmmn-js/blob/develop/CHANGELOG.md
 formjs:
-  version: v2.1.1
-  published: 2026-10-01 12:40
+  version: v2.3.0
+  published: 2026-12-15 18:04
   changelog: https://github.com/bpmn-io/form-js/blob/main/packages/form-js/CHANGELOG.md
